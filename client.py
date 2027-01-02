@@ -16,7 +16,7 @@ import os
 import urllib.request
 from typing import Any
 
-STANDBY_URL = "https://api-scope--contact-details-tech-stack-scraper.apify.actor"
+STANDBY_URL = "https://api.apify.com/v2/acts/api_scope~contact-details-tech-stack-scraper/run-sync-get-dataset-items"
 
 
 def enrich_batch(token: str, domains: list[str], fetch_contact: bool = True, force_live: bool = False) -> list[dict[str, Any]]:
@@ -33,7 +33,8 @@ def enrich_batch(token: str, domains: list[str], fetch_contact: bool = True, for
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=120) as resp:
-        return json.loads(resp.read().decode("utf-8")).get("items") or []
+        data = json.loads(resp.read().decode("utf-8"))
+        return data if isinstance(data, list) else (data.get("items") or [])
 
 
 def load_domains(domains_arg: str, csv_in: str, col: str) -> list[str]:
